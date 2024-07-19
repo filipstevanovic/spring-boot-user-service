@@ -11,7 +11,7 @@ import lombok.Setter;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "d_user")
+@Table(name = "d_user") // H2 DB has a table named "user", so we need something different
 public class User {
 
     @Id
