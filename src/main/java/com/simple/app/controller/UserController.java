@@ -1,11 +1,18 @@
 package com.simple.app.controller;
 
 import com.simple.app.dto.UserDto;
+import com.simple.app.exception.ExceptionHandler;
 import com.simple.app.service.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
@@ -16,13 +23,31 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<Long> create(@RequestBody UserDto userDto) {
-        Long id = userService.create(userDto);
-        return new ResponseEntity<>(id, HttpStatus.CREATED);
+        try {
+            Long id = userService.create(userDto);
+            return new ResponseEntity<>(id, HttpStatus.CREATED);
+        } catch (RuntimeException e) {
+            return ExceptionHandler.getException(e);
+        }
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> get(@PathVariable Long id) {
-        UserDto userDto = userService.get(id);
-        return new ResponseEntity<>(userDto, HttpStatus.OK);
+        try {
+            UserDto userDto = userService.get(id);
+            return new ResponseEntity<>(userDto, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return ExceptionHandler.getException(e);
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<UserDto> update(@PathVariable Long id, @RequestBody UserDto userDto) {
+        try {
+            UserDto user = userService.update(id, userDto);
+            return new ResponseEntity<>(user, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return ExceptionHandler.getException(e);
+        }
     }
 }

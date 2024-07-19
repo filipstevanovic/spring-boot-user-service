@@ -17,11 +17,31 @@ public class UserService {
 
     public Long create(UserDto userDto) {
         User user = userRepository.save(UserToUserDtoMapper.MAPPER.toUser(userDto));
+
         return user.getId();
     }
 
     public UserDto get(Long id) {
         Optional<User> user = userRepository.findById(id);
+
+        if (user.isEmpty()) {
+            throw new RuntimeException("User is not found");
+        }
+
         return UserToUserDtoMapper.MAPPER.toUserDto(user.get());
+    }
+
+    public UserDto update(Long id, UserDto userDto) {
+        Optional<User> user = userRepository.findById(id);
+
+        if (user.isEmpty()) {
+            throw new RuntimeException("User is not found");
+        }
+
+        // Resolve for partial fields update
+        User userToUpdate = UserToUserDtoMapper.MAPPER.toUser(userDto);
+        userToUpdate.setId(user.get().getId());
+
+        return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(userToUpdate));
     }
 }
