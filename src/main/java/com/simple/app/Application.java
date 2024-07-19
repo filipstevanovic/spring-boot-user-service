@@ -1,14 +1,14 @@
-package com.filip.myapp;
+package com.simple.app;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 @SpringBootApplication
-public class MyappApplication {
+public class Application {
 
     public static void main(String[] args) {
-        SpringApplication.run(MyappApplication.class, args);
+        SpringApplication.run(Application.class, args);
     }
 
 }

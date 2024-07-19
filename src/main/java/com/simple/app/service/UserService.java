@@ -1,8 +1,8 @@
-package com.filip.myapp.service;
+package com.simple.app.service;
 
-import com.filip.myapp.dto.UserDto;
-import com.filip.myapp.entity.User;
-import com.filip.myapp.repository.UserRepository;
+import com.simple.app.dto.UserDto;
+import com.simple.app.entity.User;
+import com.simple.app.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

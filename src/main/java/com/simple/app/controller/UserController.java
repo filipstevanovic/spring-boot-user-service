@@ -1,7 +1,7 @@
-package com.filip.myapp.controller;
+package com.simple.app.controller;
 
-import com.filip.myapp.dto.UserDto;
-import com.filip.myapp.service.UserService;
+import com.simple.app.dto.UserDto;
+import com.simple.app.service.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

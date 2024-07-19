@@ -1,4 +1,4 @@
-package com.filip.myapp.entity;
+package com.simple.app.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

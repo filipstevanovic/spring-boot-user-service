@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.filip</groupId>
-	<artifactId>myapp</artifactId>
+	<artifactId>simple-user-app</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>myapp</name>
-	<description>My Playground Application</description>
+	<name>simple-user-app</name>
+	<description>Simple User Application</description>
 	<url/>
 	<licenses>
 		<license/>
