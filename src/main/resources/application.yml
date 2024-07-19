@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: myapp
+  datasource:
+    url: jdbc:h2:mem:mydb
+    username:
+    password:
+    driverClassName: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
