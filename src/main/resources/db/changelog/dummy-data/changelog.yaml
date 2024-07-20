@@ -1,17 +1,17 @@
 databaseChangeLog:
   - changeSet:
-      id: 1
+      id: 03_dummy_data
       author: filip
       changes:
         - sql:
             sql: |
-              INSERT INTO d_user (id, name, username, password) VALUES (1, 'Filip', 'filip', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (2, 'John', 'john', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (3, 'Ahmed', 'ahmed', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (4, 'Bob', 'bob', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (5, 'Laura', 'laura', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (6, 'Chris', 'chris', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (7, 'Tom', 'tom', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (8, 'Mia', 'mia', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (9, 'Emily', 'emily', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (10, 'Brad', 'brad', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Filip', 'filip', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'John', 'john', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Ahmed', 'ahmed', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Bob', 'bob', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Laura', 'laura', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Chris', 'chris', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Tom', 'tom', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Mia', 'mia', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Emily', 'emily', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Brad', 'brad', 'NOT_SET');
