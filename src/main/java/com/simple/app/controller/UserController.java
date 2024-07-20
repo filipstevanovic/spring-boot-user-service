@@ -6,6 +6,7 @@ import com.simple.app.service.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @AllArgsConstructor
@@ -26,6 +29,16 @@ public class UserController {
         try {
             Long id = userService.create(userDto);
             return new ResponseEntity<>(id, HttpStatus.CREATED);
+        } catch (RuntimeException e) {
+            return ExceptionHandler.getException(e);
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<List<UserDto>> getAll() {
+        try {
+            List<UserDto> userDtoList = userService.getAll();
+            return new ResponseEntity<>(userDtoList, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);
         }
@@ -46,6 +59,16 @@ public class UserController {
         try {
             UserDto user = userService.update(id, userDto);
             return new ResponseEntity<>(user, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return ExceptionHandler.getException(e);
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Long> delete(@PathVariable Long id) {
+        try {
+            Long userId = userService.delete(id);
+            return new ResponseEntity<>(userId, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);
         }

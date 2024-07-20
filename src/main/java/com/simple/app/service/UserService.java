@@ -7,7 +7,7 @@ import com.simple.app.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -21,27 +21,42 @@ public class UserService {
         return user.getId();
     }
 
+    public List<UserDto> getAll() {
+        List<User> users = userRepository.findAll();
+
+        return UserToUserDtoMapper.MAPPER.usersToUserDtoList(users);
+    }
+
     public UserDto get(Long id) {
-        Optional<User> user = userRepository.findById(id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User is not found"));
 
-        if (user.isEmpty()) {
-            throw new RuntimeException("User is not found");
-        }
-
-        return UserToUserDtoMapper.MAPPER.toUserDto(user.get());
+        return UserToUserDtoMapper.MAPPER.toUserDto(user);
     }
 
     public UserDto update(Long id, UserDto userDto) {
-        Optional<User> user = userRepository.findById(id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User is not found"));
 
-        if (user.isEmpty()) {
-            throw new RuntimeException("User is not found");
+        if (userDto.name() != null) {
+            user.setName(userDto.name());
+        }
+        if (userDto.username() != null) {
+            user.setUsername(userDto.username());
+        }
+        if (userDto.password() != null) {
+            user.setPassword(userDto.password());
         }
 
-        // Resolve for partial fields update
-        User userToUpdate = UserToUserDtoMapper.MAPPER.toUser(userDto);
-        userToUpdate.setId(user.get().getId());
+        return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(user));
+    }
 
-        return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(userToUpdate));
+    public Long delete(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User is not found"));
+
+        userRepository.delete(user);
+
+        return id;
     }
 }

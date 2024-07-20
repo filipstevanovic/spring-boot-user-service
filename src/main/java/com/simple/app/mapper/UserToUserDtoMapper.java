@@ -5,6 +5,8 @@ import com.simple.app.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 @Mapper
 public interface UserToUserDtoMapper {
 
@@ -13,4 +15,6 @@ public interface UserToUserDtoMapper {
     User toUser(UserDto userDto);
 
     UserDto toUserDto(User user);
+
+    List<UserDto> usersToUserDtoList(List<User> users);
 }
