@@ -5,13 +5,13 @@ databaseChangeLog:
       changes:
         - sql:
             sql: |
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Filip', 'filip', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'John', 'john', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Ahmed', 'ahmed', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Bob', 'bob', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Laura', 'laura', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Chris', 'chris', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Tom', 'tom', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Mia', 'mia', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Emily', 'emily', 'NOT_SET');
-              INSERT INTO d_user (id, name, username, password) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Brad', 'brad', 'NOT_SET');
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Filip', 'filip', 'NOT_SET', 'filip@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'John', 'john', 'NOT_SET', 'john@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Ahmed', 'ahmed', 'NOT_SET', 'ahmed@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Bob', 'bob', 'NOT_SET', 'bob@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Laura', 'laura', 'NOT_SET', 'laura@somemail.com', 'FEMALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Chris', 'chris', 'NOT_SET', 'chris@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Tom', 'tom', 'NOT_SET', 'tom@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Mia', 'mia', 'NOT_SET', 'mia@somemail.com', 'FEMALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Emily', 'emily', 'NOT_SET', 'emily@somemail.com', 'FEMALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+              INSERT INTO d_user (id, name, username, password, email, gender, created_at, updated_at) VALUES (NEXT VALUE FOR D_USER_SEQ, 'Brad', 'brad', 'NOT_SET', 'brad@somemail.com', 'MALE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());

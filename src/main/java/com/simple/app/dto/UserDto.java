@@ -1,4 +1,13 @@
 package com.simple.app.dto;
 
-public record UserDto(String name, String username, String password) {
+import java.time.LocalDateTime;
+
+public record UserDto(
+        String name,
+        String username,
+        String password,
+        String email,
+        String gender,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt) {
 }

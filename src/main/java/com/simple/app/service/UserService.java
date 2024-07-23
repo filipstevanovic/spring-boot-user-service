@@ -47,6 +47,18 @@ public class UserService {
         if (userDto.password() != null) {
             user.setPassword(userDto.password());
         }
+        if (userDto.email() != null) {
+            user.setEmail(userDto.email());
+        }
+        if (userDto.gender() != null) {
+            user.setGender(userDto.gender());
+        }
+        if (userDto.createdAt() != null) {
+            user.setCreatedAt(userDto.createdAt());
+        }
+        if (userDto.updatedAt() != null) {
+            user.setUpdatedAt(userDto.updatedAt());
+        }
 
         return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(user));
     }

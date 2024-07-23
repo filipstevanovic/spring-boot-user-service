@@ -12,6 +12,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @Entity
@@ -24,13 +26,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "userSeq")
     @SequenceGenerator(name = "userSeq", sequenceName = "D_USER_SEQ", allocationSize = 1)
     private Long id;
-
-    @Column(name = "name")
     private String name;
-
-    @Column(name = "username")
     private String username;
-
-    @Column(name = "password")
     private String password;
+    private String email;
+    private String gender;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }
