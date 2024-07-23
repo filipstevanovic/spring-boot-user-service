@@ -7,6 +7,7 @@ import com.simple.app.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -17,6 +18,8 @@ public class UserService {
 
     public Long create(UserDto userDto) {
         User user = userRepository.save(UserToUserDtoMapper.MAPPER.toUser(userDto));
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
 
         return user.getId();
     }
@@ -53,12 +56,8 @@ public class UserService {
         if (userDto.gender() != null) {
             user.setGender(userDto.gender());
         }
-        if (userDto.createdAt() != null) {
-            user.setCreatedAt(userDto.createdAt());
-        }
-        if (userDto.updatedAt() != null) {
-            user.setUpdatedAt(userDto.updatedAt());
-        }
+
+        user.setUpdatedAt(LocalDateTime.now());
 
         return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(user));
     }
