@@ -20,6 +20,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/users")
+@SuppressWarnings("unused")
 public class UserController {
 
     private final UserService userService;
