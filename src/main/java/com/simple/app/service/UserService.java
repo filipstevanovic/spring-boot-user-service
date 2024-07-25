@@ -17,11 +17,12 @@ public class UserService {
     private final UserRepository userRepository;
 
     public Long create(UserDto userDto) {
-        User user = userRepository.save(UserToUserDtoMapper.MAPPER.toUser(userDto));
+        User user = UserToUserDtoMapper.MAPPER.toUser(userDto);
+
         user.setCreatedAt(LocalDateTime.now());
         user.setUpdatedAt(LocalDateTime.now());
 
-        return user.getId();
+        return userRepository.save(user).getId();
     }
 
     public List<UserDto> getAll() {
