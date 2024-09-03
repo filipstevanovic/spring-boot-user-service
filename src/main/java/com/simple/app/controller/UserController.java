@@ -28,7 +28,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<Long> create(@RequestBody UserDto userDto) {
         try {
-            Long id = userService.create(userDto);
+            Long id = userService.createUser(userDto);
             return new ResponseEntity<>(id, HttpStatus.CREATED);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);
@@ -38,7 +38,7 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<UserDto>> getAll() {
         try {
-            List<UserDto> userDtoList = userService.getAll();
+            List<UserDto> userDtoList = userService.getAllUsers();
             return new ResponseEntity<>(userDtoList, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);
@@ -48,7 +48,7 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> get(@PathVariable Long id) {
         try {
-            UserDto userDto = userService.get(id);
+            UserDto userDto = userService.getUser(id);
             return new ResponseEntity<>(userDto, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);
@@ -58,7 +58,7 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserDto> update(@PathVariable Long id, @RequestBody UserDto userDto) {
         try {
-            UserDto user = userService.update(id, userDto);
+            UserDto user = userService.updateUser(id, userDto);
             return new ResponseEntity<>(user, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);
@@ -68,7 +68,7 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Long> delete(@PathVariable Long id) {
         try {
-            Long userId = userService.delete(id);
+            Long userId = userService.deleteUser(id);
             return new ResponseEntity<>(userId, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);

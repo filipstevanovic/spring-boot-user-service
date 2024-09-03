@@ -16,7 +16,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    public Long create(UserDto userDto) {
+    public Long createUser(UserDto userDto) {
         User user = UserToUserDtoMapper.MAPPER.toUser(userDto);
 
         user.setCreatedAt(LocalDateTime.now());
@@ -25,20 +25,20 @@ public class UserService {
         return userRepository.save(user).getId();
     }
 
-    public List<UserDto> getAll() {
+    public List<UserDto> getAllUsers() {
         List<User> users = userRepository.findAll();
 
         return UserToUserDtoMapper.MAPPER.usersToUserDtoList(users);
     }
 
-    public UserDto get(Long id) {
+    public UserDto getUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User is not found"));
 
         return UserToUserDtoMapper.MAPPER.toUserDto(user);
     }
 
-    public UserDto update(Long id, UserDto userDto) {
+    public UserDto updateUser(Long id, UserDto userDto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User is not found"));
 
@@ -63,7 +63,7 @@ public class UserService {
         return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(user));
     }
 
-    public Long delete(Long id) {
+    public Long deleteUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User is not found"));
 
