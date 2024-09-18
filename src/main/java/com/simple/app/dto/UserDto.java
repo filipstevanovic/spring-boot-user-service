@@ -9,5 +9,6 @@ public record UserDto(
         String email,
         String gender,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        String role) {
 }

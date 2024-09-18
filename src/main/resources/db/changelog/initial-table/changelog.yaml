@@ -48,6 +48,11 @@ databaseChangeLog:
                   type: timestamp
                   constraints:
                     nullable: false
+              - column:
+                  name: role
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
   - changeSet:
       id: 02_init_sequence
       author: filip

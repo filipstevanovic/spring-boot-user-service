@@ -12,7 +12,8 @@ public class UserGenerator {
                 "john.doe@test.com",
                 "male",
                 null,
-                null
+                null,
+                "user"
         );
     }
 }
