@@ -4,6 +4,7 @@ import com.simple.app.dto.UserDto;
 import com.simple.app.entity.User;
 import com.simple.app.mapper.UserToUserDtoMapper;
 import com.simple.app.repository.UserRepository;
+import com.simple.app.util.annotation.IsAdmin;
 import com.simple.app.util.annotation.IsNotAdmin;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,6 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final UserService2 userService2;
 
     public Long createUser(UserDto userDto) {
         User user = UserToUserDtoMapper.MAPPER.toUser(userDto);
@@ -37,15 +37,6 @@ public class UserService {
     public UserDto getUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User is not found"));
-
-        return UserToUserDtoMapper.MAPPER.toUserDto(user);
-    }
-
-    public UserDto someAdminAction(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User is not found"));
-
-        userService2.someAdminAction(user);
 
         return UserToUserDtoMapper.MAPPER.toUserDto(user);
     }
@@ -82,5 +73,10 @@ public class UserService {
         userRepository.delete(user);
 
         return id;
+    }
+
+    @IsAdmin("user")
+    public void adminAllowedMethod(User user) {
+        System.out.println("Executed by admin, ID - " + user.getId());
     }
 }

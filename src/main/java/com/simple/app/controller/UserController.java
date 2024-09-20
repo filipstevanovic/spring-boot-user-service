@@ -55,16 +55,6 @@ public class UserController {
         }
     }
 
-    @GetMapping("/admin/{id}")
-    public ResponseEntity<UserDto> someAdminAction(@PathVariable Long id) {
-        try {
-            UserDto userDto = userService.someAdminAction(id);
-            return new ResponseEntity<>(userDto, HttpStatus.OK);
-        } catch (RuntimeException e) {
-            return ExceptionHandler.getException(e);
-        }
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<UserDto> updateUser(@PathVariable Long id, @RequestBody UserDto userDto) {
         try {
