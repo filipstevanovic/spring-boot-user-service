@@ -55,10 +55,10 @@ public class UserController {
         }
     }
 
-    @GetMapping("admin/{id}")
-    public ResponseEntity<UserDto> getAdminUser(@PathVariable Long id) {
+    @GetMapping("/admin/{id}")
+    public ResponseEntity<UserDto> someAdminAction(@PathVariable Long id) {
         try {
-            UserDto userDto = userService.getAdminUser(id);
+            UserDto userDto = userService.someAdminAction(id);
             return new ResponseEntity<>(userDto, HttpStatus.OK);
         } catch (RuntimeException e) {
             return ExceptionHandler.getException(e);

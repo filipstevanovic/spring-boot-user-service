@@ -1,16 +1,13 @@
 package com.simple.app.util.annotation;
 
-import com.simple.app.repository.UserRepository;
+import com.simple.app.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
-
-import java.util.Objects;
 
 @Slf4j
 @Aspect
@@ -18,26 +15,30 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class IsAdminAspect {
 
-    private final UserRepository userRepository;
+    @Around("@annotation(com.simple.app.util.annotation.IsAdmin)")
+    public Object isAdminHandler(ProceedingJoinPoint joinPoint) throws Throwable {
+        // Get method signature and parameter names
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        String[] parameterNames = signature.getParameterNames();
+        Object[] args = joinPoint.getArgs();
 
-    @Around("@annotation(isAdmin)")
-    public Object isAdminHandler(ProceedingJoinPoint joinPoint, IsAdmin isAdmin) throws Throwable {
-        var parser = new SpelExpressionParser();
-        var context = new StandardEvaluationContext();
-        var expression = isAdmin.value();
+        // Find the User parameter by name
+        User user = null;
+        for (int i = 0; i < parameterNames.length; i++) {
+            if ("user".equals(parameterNames[i]) && args[i] instanceof User) {
+                user = (User) args[i];
+                break;
+            }
+        }
 
-        context.setRootObject(joinPoint.getTarget());
-        context.setVariable("userId", joinPoint.getArgs()[0]);
-
-        var resolvedUserId = parser.parseExpression(expression).getValue(context, Long.class);
-        var user = userRepository.findById(Objects.requireNonNull(resolvedUserId)).orElseThrow();
-
-        if (!user.getRole().equals("admin")) {
-            String message = "The user with given ID (" + resolvedUserId + ") is not an administrator.";
+        // Check if the user is an admin
+        if (user == null || !user.getRole().equals("admin")) {
+            String message = "The user with ID (" + (user != null ? user.getId() : "unknown") + ") is not an administrator.";
             log.error(message);
             throw new RuntimeException(message);
         }
 
+        // Proceed to the original method
         return joinPoint.proceed();
     }
 }
