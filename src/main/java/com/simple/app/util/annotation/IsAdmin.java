@@ -9,5 +9,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface IsAdmin {
 
-    String value() default "";
+    String value() default "user";
+
+    String errorMessage() default "General error message";
 }

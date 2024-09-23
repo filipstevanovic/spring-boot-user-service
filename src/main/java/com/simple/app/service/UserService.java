@@ -75,7 +75,7 @@ public class UserService {
         return id;
     }
 
-    @IsAdmin("user")
+    @IsAdmin(errorMessage = "The user is not an admin")
     public void adminAllowedMethod(User user) {
         System.out.println("Executed by admin, ID - " + user.getId());
     }
