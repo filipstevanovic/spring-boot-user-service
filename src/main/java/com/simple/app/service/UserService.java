@@ -2,15 +2,16 @@ package com.simple.app.service;
 
 import com.simple.app.dto.UserDto;
 import com.simple.app.entity.User;
+import com.simple.app.exception.ApplicationException;
+import com.simple.app.exception.ExceptionEnum;
 import com.simple.app.mapper.UserToUserDtoMapper;
 import com.simple.app.repository.UserRepository;
-import com.simple.app.util.annotation.IsAdmin;
-import com.simple.app.util.annotation.IsNotAdmin;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Consumer;
 
 @Service
 @AllArgsConstructor
@@ -19,6 +20,10 @@ public class UserService {
     private final UserRepository userRepository;
 
     public Long createUser(UserDto userDto) {
+        if (userDto == null) {
+            throw new ApplicationException(ExceptionEnum.BAD_REQUEST);
+        }
+
         User user = UserToUserDtoMapper.MAPPER.toUser(userDto);
 
         user.setCreatedAt(LocalDateTime.now());
@@ -33,50 +38,47 @@ public class UserService {
         return UserToUserDtoMapper.MAPPER.usersToUserDtoList(users);
     }
 
-    @IsNotAdmin("#userId")
     public UserDto getUser(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User is not found"));
+                .orElseThrow(() -> new ApplicationException(ExceptionEnum.NOT_FOUND));
 
         return UserToUserDtoMapper.MAPPER.toUserDto(user);
     }
 
     public UserDto updateUser(Long id, UserDto userDto) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User is not found"));
+                .orElseThrow(() -> new ApplicationException(ExceptionEnum.NOT_FOUND));
 
-        if (userDto.name() != null) {
-            user.setName(userDto.name());
-        }
-        if (userDto.username() != null) {
-            user.setUsername(userDto.username());
-        }
-        if (userDto.password() != null) {
-            user.setPassword(userDto.password());
-        }
-        if (userDto.email() != null) {
-            user.setEmail(userDto.email());
-        }
-        if (userDto.gender() != null) {
-            user.setGender(userDto.gender());
+        boolean changed = updateIfChanged(user::setName, user.getName(), userDto.name());
+        changed |= updateIfChanged(user::setUsername, user.getUsername(), userDto.username());
+        changed |= updateIfChanged(user::setPassword, user.getPassword(), userDto.password());
+        changed |= updateIfChanged(user::setEmail, user.getEmail(), userDto.email());
+        changed |= updateIfChanged(user::setGender, user.getGender(), userDto.gender());
+        changed |= updateIfChanged(user::setRole, user.getRole(), userDto.role());
+
+        if (changed) {
+            user.setUpdatedAt(LocalDateTime.now());
+            return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(user));
         }
 
-        user.setUpdatedAt(LocalDateTime.now());
+        return UserToUserDtoMapper.MAPPER.toUserDto(user);
+    }
 
-        return UserToUserDtoMapper.MAPPER.toUserDto(userRepository.save(user));
+    private <T> boolean updateIfChanged(Consumer<T> setter, T currentValue, T newValue) {
+        if (newValue != null && !newValue.equals(currentValue)) {
+            setter.accept(newValue);
+            return true;
+        }
+
+        return false;
     }
 
     public Long deleteUser(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User is not found"));
+                .orElseThrow(() -> new ApplicationException(ExceptionEnum.NOT_FOUND));
 
         userRepository.delete(user);
 
         return id;
-    }
-
-    @IsAdmin(errorMessage = "The user is not an admin")
-    public void adminAllowedMethod(User user) {
-        System.out.println("Executed by admin, ID - " + user.getId());
     }
 }

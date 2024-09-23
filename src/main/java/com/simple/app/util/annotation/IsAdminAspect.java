@@ -25,14 +25,14 @@ public class IsAdminAspect {
         // Find the User parameter by name
         User user = null;
         for (int i = 0; i < parameterNames.length; i++) {
-            if (isAdmin.value().equals(parameterNames[i]) && args[i] instanceof User) {
+            if (isAdmin.userExpression().equals(parameterNames[i]) && args[i] instanceof User) {
                 user = (User) args[i];
                 break;
             }
         }
 
         if (user == null) {
-            String message = "The user with argument " + isAdmin.value() + " for type User is not found.";
+            String message = "The user with argument " + isAdmin.userExpression() + " for type User is not found";
             log.error(message);
             throw new RuntimeException(message);
         }

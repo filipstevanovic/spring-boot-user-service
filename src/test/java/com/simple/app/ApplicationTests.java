@@ -9,4 +9,9 @@ class ApplicationTests {
     @Test
     void contextLoads() {
     }
+
+    @Test
+    void main() {
+        Application.main(new String[]{});
+    }
 }

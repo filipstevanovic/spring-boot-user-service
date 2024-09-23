@@ -3,6 +3,8 @@ package com.simple.app.util;
 import com.simple.app.dto.UserDto;
 import com.simple.app.entity.User;
 
+import java.time.LocalDateTime;
+
 public class UserGenerator {
 
     public static User testAdmin() {
@@ -13,8 +15,8 @@ public class UserGenerator {
                 "123123",
                 "admin@test.com",
                 "male",
-                null,
-                null,
+                LocalDateTime.of(2024, 1, 1, 12, 0, 0),
+                LocalDateTime.of(2024, 1, 1, 12, 0, 0),
                 "admin"
         );
     }
@@ -27,8 +29,8 @@ public class UserGenerator {
                 "123123",
                 "john.doe@test.com",
                 "male",
-                null,
-                null,
+                LocalDateTime.of(2024, 1, 1, 12, 0, 0),
+                LocalDateTime.of(2024, 1, 1, 12, 0, 0),
                 "user"
         );
     }

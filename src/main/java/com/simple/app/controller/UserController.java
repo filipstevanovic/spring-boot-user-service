@@ -1,6 +1,7 @@
 package com.simple.app.controller;
 
 import com.simple.app.dto.UserDto;
+import com.simple.app.exception.ApplicationException;
 import com.simple.app.exception.ExceptionHandler;
 import com.simple.app.service.UserService;
 import lombok.AllArgsConstructor;
@@ -30,19 +31,15 @@ public class UserController {
         try {
             Long id = userService.createUser(userDto);
             return new ResponseEntity<>(id, HttpStatus.CREATED);
-        } catch (RuntimeException e) {
+        } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
     }
 
     @GetMapping
     public ResponseEntity<List<UserDto>> getAllUsers() {
-        try {
-            List<UserDto> userDtoList = userService.getAllUsers();
-            return new ResponseEntity<>(userDtoList, HttpStatus.OK);
-        } catch (RuntimeException e) {
-            return ExceptionHandler.getException(e);
-        }
+        List<UserDto> userDtoList = userService.getAllUsers();
+        return new ResponseEntity<>(userDtoList, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
@@ -50,7 +47,7 @@ public class UserController {
         try {
             UserDto userDto = userService.getUser(id);
             return new ResponseEntity<>(userDto, HttpStatus.OK);
-        } catch (RuntimeException e) {
+        } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
     }
@@ -60,7 +57,7 @@ public class UserController {
         try {
             UserDto user = userService.updateUser(id, userDto);
             return new ResponseEntity<>(user, HttpStatus.OK);
-        } catch (RuntimeException e) {
+        } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
     }
@@ -70,7 +67,7 @@ public class UserController {
         try {
             Long userId = userService.deleteUser(id);
             return new ResponseEntity<>(userId, HttpStatus.OK);
-        } catch (RuntimeException e) {
+        } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
     }

@@ -2,6 +2,8 @@ package com.simple.app.service;
 
 import com.simple.app.dto.UserDto;
 import com.simple.app.entity.User;
+import com.simple.app.exception.ApplicationException;
+import com.simple.app.exception.ExceptionEnum;
 import com.simple.app.mapper.UserToUserDtoMapper;
 import com.simple.app.repository.UserRepository;
 import com.simple.app.util.UserGenerator;
@@ -21,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,7 +54,13 @@ class UserServiceTest {
     }
 
     @Test
-    void testGetAllUsers() {
+    public void testCreateUser_Null() {
+        // When/Then
+        assertThrows(ApplicationException.class, () -> userService.createUser(null));
+    }
+
+    @Test
+    public void testGetAllUsers() {
         // Given
         UserDto userDto = UserGenerator.testUserDto();
         when(userRepository.findAll()).thenReturn(Collections.singletonList(UserToUserDtoMapper.MAPPER.toUser(userDto)));
@@ -67,7 +76,18 @@ class UserServiceTest {
     }
 
     @Test
-    void testGetUser() {
+    public void testGetAllUsers_Null() {
+        when(userRepository.findAll()).thenReturn(Collections.singletonList(UserToUserDtoMapper.MAPPER.toUser(null)));
+
+        // When
+        List<UserDto> userDtoList = userService.getAllUsers();
+
+        // Then
+        assertEquals(Collections.singletonList(null), userDtoList);
+    }
+
+    @Test
+    public void testGetUser() {
         // Given
         UserDto userDto = UserGenerator.testUserDto();
         when(userRepository.findById(anyLong())).thenReturn(Optional.of(UserToUserDtoMapper.MAPPER.toUser(userDto)));
@@ -82,17 +102,17 @@ class UserServiceTest {
     }
 
     @Test
-    void testGetUserNotFound() {
+    public void testGetUserNotFound() {
         // Given
         when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         // When/Then
-        RuntimeException thrown = assertThrows(RuntimeException.class, () -> userService.getUser(1L));
-        assertEquals("User is not found", thrown.getMessage());
+        ApplicationException thrown = assertThrows(ApplicationException.class, () -> userService.getUser(1L));
+        assertEquals(ExceptionEnum.NOT_FOUND.getMessage(), thrown.getMessage());
     }
 
     @Test
-    void testUpdateUser() {
+    public void testUpdateUser() {
         // Given
         UserDto userDto = UserGenerator.testUserDto();
         User user = new User();
@@ -111,18 +131,75 @@ class UserServiceTest {
     }
 
     @Test
-    void testUpdateUserNotFound() {
+    public void testUpdateUser_Empty() {
+        // Given
+        UserDto userDto = new UserDto(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+        User user = UserGenerator.testUser();
+        user.setId(1L);
+        when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
+
+        // When
+        UserDto updatedUserDto = userService.updateUser(1L, userDto);
+
+        // Then
+        assertNotNull(updatedUserDto);
+        assertNotNull(updatedUserDto.name());
+        assertNotNull(updatedUserDto.username());
+        assertNotNull(updatedUserDto.email());
+        assertNotNull(updatedUserDto.gender());
+        assertNotNull(updatedUserDto.createdAt());
+        assertNotNull(updatedUserDto.updatedAt());
+        assertNotNull(updatedUserDto.role());
+        verify(userRepository).findById(anyLong());
+        verifyNoMoreInteractions(userRepository);
+    }
+
+    @Test
+    public void testUpdateUser_NoChanges() {
+        // Given
+        User user = UserGenerator.testUser();
+        UserDto userDto = UserToUserDtoMapper.MAPPER.toUserDto(user);
+        user.setId(1L);
+        when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
+
+        // When
+        UserDto updatedUserDto = userService.updateUser(1L, userDto);
+
+        // Then
+        assertNotNull(updatedUserDto);
+        assertNotNull(updatedUserDto.name());
+        assertNotNull(updatedUserDto.username());
+        assertNotNull(updatedUserDto.email());
+        assertNotNull(updatedUserDto.gender());
+        assertNotNull(updatedUserDto.createdAt());
+        assertNotNull(updatedUserDto.updatedAt());
+        assertNotNull(updatedUserDto.role());
+        verify(userRepository).findById(anyLong());
+        verifyNoMoreInteractions(userRepository);
+    }
+
+    @Test
+    public void testUpdateUserNotFound() {
         // Given
         UserDto userDto = UserGenerator.testUserDto();
         when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         // When/Then
-        RuntimeException thrown = assertThrows(RuntimeException.class, () -> userService.updateUser(1L, userDto));
-        assertEquals("User is not found", thrown.getMessage());
+        ApplicationException thrown = assertThrows(ApplicationException.class, () -> userService.updateUser(1L, userDto));
+        assertEquals(ExceptionEnum.NOT_FOUND.getMessage(), thrown.getMessage());
     }
 
     @Test
-    void testDeleteUser() {
+    public void testDeleteUser() {
         // Given
         User user = new User();
         user.setId(1L);
@@ -138,12 +215,12 @@ class UserServiceTest {
     }
 
     @Test
-    void testDeleteUserNotFound() {
+    public void testDeleteUserNotFound() {
         // Given
         when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         // When/Then
-        RuntimeException thrown = assertThrows(RuntimeException.class, () -> userService.deleteUser(1L));
-        assertEquals("User is not found", thrown.getMessage());
+        ApplicationException thrown = assertThrows(ApplicationException.class, () -> userService.deleteUser(1L));
+        assertEquals(ExceptionEnum.NOT_FOUND.getMessage(), thrown.getMessage());
     }
 }

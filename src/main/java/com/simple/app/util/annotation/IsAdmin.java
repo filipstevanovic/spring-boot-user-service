@@ -9,7 +9,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface IsAdmin {
 
-    String value() default "user";
+    String userExpression() default "user";
 
-    String errorMessage() default "General error message";
+    String errorMessage() default "The user is not an admin";
 }
