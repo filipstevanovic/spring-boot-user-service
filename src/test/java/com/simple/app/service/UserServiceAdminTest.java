@@ -17,15 +17,19 @@ class UserServiceAdminTest {
 
     @Test
     public void testAdminAction_Success() {
+        // Given
         User user = UserGenerator.testAdmin();
 
+        // When/Then
         assertDoesNotThrow(() -> userService.adminAllowedMethod(user));
     }
 
     @Test
     public void testAdminAction_Failure() {
+        // Given
         User user = UserGenerator.testUser();
 
+        // When/Then
         assertThrows(RuntimeException.class, () -> userService.adminAllowedMethod(user));
     }
 }
