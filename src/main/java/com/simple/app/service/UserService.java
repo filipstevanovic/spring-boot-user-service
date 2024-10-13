@@ -8,6 +8,7 @@ import com.simple.app.mapper.UserToUserDtoMapper;
 import com.simple.app.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +20,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
+    @Transactional
     public Long createUser(UserDto userDto) {
         if (userDto == null) {
             throw new ApplicationException(ExceptionEnum.BAD_REQUEST);
@@ -45,6 +47,7 @@ public class UserService {
         return UserToUserDtoMapper.MAPPER.toUserDto(user);
     }
 
+    @Transactional
     public UserDto updateUser(Long id, UserDto userDto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ApplicationException(ExceptionEnum.NOT_FOUND));
@@ -73,6 +76,7 @@ public class UserService {
         return false;
     }
 
+    @Transactional
     public Long deleteUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ApplicationException(ExceptionEnum.NOT_FOUND));
