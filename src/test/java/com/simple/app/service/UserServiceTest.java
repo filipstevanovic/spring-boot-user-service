@@ -1,6 +1,7 @@
 package com.simple.app.service;
 
-import com.simple.app.dto.UserDto;
+import com.simple.app.dto.UserRequest;
+import com.simple.app.dto.UserResponse;
 import com.simple.app.entity.User;
 import com.simple.app.exception.ApplicationException;
 import com.simple.app.exception.ExceptionEnum;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Collections;
 import java.util.List;
@@ -33,23 +35,28 @@ class UserServiceTest {
     private UserService userService;
 
     @Mock
+    PasswordEncoder passwordEncoder;
+
+    @Mock
     private UserRepository userRepository;
 
     @Test
     public void testCreateUser() {
         // Given
-        UserDto userDto = UserGenerator.testUserDto();
+        UserRequest userRequest = UserGenerator.testUserRequest();
         User user = new User();
         user.setId(1L);
+        user.setPassword("123");
 
+        when(passwordEncoder.encode(any())).thenReturn("123");
         when(userRepository.save(any(User.class))).thenReturn(user);
 
         // When
-        Long result = userService.createUser(userDto);
+        UserResponse result = userService.createUser(userRequest);
 
         // Then
         assertNotNull(result);
-        assertEquals(result, 1L);
+        assertEquals(1L, result.id());
         verify(userRepository).save(any(User.class));
     }
 
@@ -62,16 +69,16 @@ class UserServiceTest {
     @Test
     public void testGetAllUsers() {
         // Given
-        UserDto userDto = UserGenerator.testUserDto();
-        when(userRepository.findAll()).thenReturn(Collections.singletonList(UserToUserDtoMapper.MAPPER.toUser(userDto)));
+        UserRequest userRequest = UserGenerator.testUserRequest();
+        when(userRepository.findAll()).thenReturn(Collections.singletonList(UserToUserDtoMapper.MAPPER.toUser(userRequest)));
 
         // When
-        List<UserDto> userDtoList = userService.getAllUsers();
+        List<UserResponse> userResponseList = userService.getAllUsers();
 
         // Then
-        assertNotNull(userDtoList);
-        assertEquals(1, userDtoList.size());
-        assertEquals(userDto.name(), userDtoList.getFirst().name());
+        assertNotNull(userResponseList);
+        assertEquals(1, userResponseList.size());
+        assertEquals(userRequest.name(), userResponseList.getFirst().name());
         verify(userRepository).findAll();
     }
 
@@ -80,24 +87,24 @@ class UserServiceTest {
         when(userRepository.findAll()).thenReturn(Collections.singletonList(UserToUserDtoMapper.MAPPER.toUser(null)));
 
         // When
-        List<UserDto> userDtoList = userService.getAllUsers();
+        List<UserResponse> userResponseList = userService.getAllUsers();
 
         // Then
-        assertEquals(Collections.singletonList(null), userDtoList);
+        assertEquals(Collections.singletonList(null), userResponseList);
     }
 
     @Test
     public void testGetUser() {
         // Given
-        UserDto userDto = UserGenerator.testUserDto();
-        when(userRepository.findById(anyLong())).thenReturn(Optional.of(UserToUserDtoMapper.MAPPER.toUser(userDto)));
+        UserRequest userRequest = UserGenerator.testUserRequest();
+        when(userRepository.findById(anyLong())).thenReturn(Optional.of(UserToUserDtoMapper.MAPPER.toUser(userRequest)));
 
         // When
-        UserDto result = userService.getUser(1L);
+        UserResponse result = userService.getUser(1L);
 
         // Then
         assertNotNull(result);
-        assertEquals(userDto.name(), result.name());
+        assertEquals(userRequest.name(), result.name());
         verify(userRepository).findById(anyLong());
     }
 
@@ -114,18 +121,18 @@ class UserServiceTest {
     @Test
     public void testUpdateUser() {
         // Given
-        UserDto userDto = UserGenerator.testUserDto();
+        UserRequest userRequest = UserGenerator.testUserRequest();
         User user = new User();
         user.setId(1L);
         when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenReturn(UserToUserDtoMapper.MAPPER.toUser(userDto));
+        when(userRepository.save(any(User.class))).thenReturn(UserToUserDtoMapper.MAPPER.toUser(userRequest));
 
         // When
-        UserDto updatedUserDto = userService.updateUser(1L, userDto);
+        UserResponse userResponse = userService.updateUser(1L, userRequest);
 
         // Then
-        assertNotNull(updatedUserDto);
-        assertEquals(userDto.name(), updatedUserDto.name());
+        assertNotNull(userResponse);
+        assertEquals(userRequest.name(), userResponse.name());
         verify(userRepository).findById(anyLong());
         verify(userRepository).save(any(User.class));
     }
@@ -133,9 +140,7 @@ class UserServiceTest {
     @Test
     public void testUpdateUser_Empty() {
         // Given
-        UserDto userDto = new UserDto(
-                null,
-                null,
+        UserRequest userRequest = new UserRequest(
                 null,
                 null,
                 null,
@@ -148,17 +153,17 @@ class UserServiceTest {
         when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
 
         // When
-        UserDto updatedUserDto = userService.updateUser(1L, userDto);
+        UserResponse userResponse = userService.updateUser(1L, userRequest);
 
         // Then
-        assertNotNull(updatedUserDto);
-        assertNotNull(updatedUserDto.name());
-        assertNotNull(updatedUserDto.username());
-        assertNotNull(updatedUserDto.email());
-        assertNotNull(updatedUserDto.gender());
-        assertNotNull(updatedUserDto.createdAt());
-        assertNotNull(updatedUserDto.updatedAt());
-        assertNotNull(updatedUserDto.role());
+        assertNotNull(userResponse);
+        assertNotNull(userResponse.name());
+        assertNotNull(userResponse.username());
+        assertNotNull(userResponse.email());
+        assertNotNull(userResponse.gender());
+        assertNotNull(userResponse.createdAt());
+        assertNotNull(userResponse.updatedAt());
+        assertNotNull(userResponse.role());
         verify(userRepository).findById(anyLong());
         verifyNoMoreInteractions(userRepository);
     }
@@ -166,23 +171,23 @@ class UserServiceTest {
     @Test
     public void testUpdateUser_NoChanges() {
         // Given
-        User user = UserGenerator.testUser();
-        UserDto userDto = UserToUserDtoMapper.MAPPER.toUserDto(user);
+        var user = UserGenerator.testUser();
+        var userRequest = UserGenerator.testUserRequest();
         user.setId(1L);
         when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
 
         // When
-        UserDto updatedUserDto = userService.updateUser(1L, userDto);
+        UserResponse userResponse = userService.updateUser(1L, userRequest);
 
         // Then
-        assertNotNull(updatedUserDto);
-        assertNotNull(updatedUserDto.name());
-        assertNotNull(updatedUserDto.username());
-        assertNotNull(updatedUserDto.email());
-        assertNotNull(updatedUserDto.gender());
-        assertNotNull(updatedUserDto.createdAt());
-        assertNotNull(updatedUserDto.updatedAt());
-        assertNotNull(updatedUserDto.role());
+        assertNotNull(userResponse);
+        assertNotNull(userResponse.name());
+        assertNotNull(userResponse.username());
+        assertNotNull(userResponse.email());
+        assertNotNull(userResponse.gender());
+        assertNotNull(userResponse.createdAt());
+        assertNotNull(userResponse.updatedAt());
+        assertNotNull(userResponse.role());
         verify(userRepository).findById(anyLong());
         verifyNoMoreInteractions(userRepository);
     }
@@ -190,11 +195,11 @@ class UserServiceTest {
     @Test
     public void testUpdateUserNotFound() {
         // Given
-        UserDto userDto = UserGenerator.testUserDto();
+        UserRequest userRequest = UserGenerator.testUserRequest();
         when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         // When/Then
-        ApplicationException thrown = assertThrows(ApplicationException.class, () -> userService.updateUser(1L, userDto));
+        ApplicationException thrown = assertThrows(ApplicationException.class, () -> userService.updateUser(1L, userRequest));
         assertEquals(ExceptionEnum.NOT_FOUND.getMessage(), thrown.getMessage());
     }
 

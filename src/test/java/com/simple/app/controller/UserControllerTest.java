@@ -1,7 +1,10 @@
 package com.simple.app.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.simple.app.dto.UserDto;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.simple.app.dto.UserRequest;
+import com.simple.app.dto.UserResponse;
 import com.simple.app.exception.ApplicationException;
 import com.simple.app.exception.ExceptionEnum;
 import com.simple.app.service.UserService;
@@ -38,6 +41,10 @@ class UserControllerTest {
 
     private MockMvc mockMvc;
 
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -45,54 +52,54 @@ class UserControllerTest {
     }
 
     @Test
-    void createUser_ShouldReturnCreatedId() throws Exception {
-        UserDto userDto = UserGenerator.testUserDto();
-        Long expectedId = 1L;
+    void createUser_ShouldReturnCreatedUser() throws Exception {
+        UserRequest userRequest = UserGenerator.testUserRequest();
+        var expectedId = 1L;
 
-        when(userService.createUser(any(UserDto.class))).thenReturn(expectedId);
+        when(userService.createUser(userRequest)).thenReturn(UserGenerator.testUserResponse());
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(userDto)))
+                        .content(objectMapper.writeValueAsString(userRequest)))
                 .andExpect(status().isCreated())
-                .andExpect(content().string(expectedId.toString()));
+                .andExpect(content().json(objectMapper.writeValueAsString(UserGenerator.testUserResponse())));
     }
 
     @Test
     void createUser_ShouldReturnError_WhenApplicationExceptionThrown() throws Exception {
-        UserDto userDto = UserGenerator.testUserDto();
-        when(userService.createUser(any(UserDto.class))).thenThrow(new ApplicationException(ExceptionEnum.BAD_REQUEST));
+        var userRequest = UserGenerator.testUserRequest();
+        when(userService.createUser(any(UserRequest.class))).thenThrow(new ApplicationException(ExceptionEnum.BAD_REQUEST));
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(userDto)))
+                        .content(objectMapper.writeValueAsString(userRequest)))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void getAllUsers_ShouldReturnUserList() throws Exception {
-        List<UserDto> userList = new ArrayList<>();
+        List<UserResponse> userList = new ArrayList<>();
         when(userService.getAllUsers()).thenReturn(userList);
 
         mockMvc.perform(get("/users"))
                 .andExpect(status().isOk())
-                .andExpect(content().json(new ObjectMapper().writeValueAsString(userList)));
+                .andExpect(content().json(objectMapper.writeValueAsString(userList)));
     }
 
     @Test
     void getUser_ShouldReturnUser_WhenFound() throws Exception {
-        Long userId = 1L;
-        UserDto userDto = UserGenerator.testUserDto();
-        when(userService.getUser(userId)).thenReturn(userDto);
+        var userId = 1L;
+        var userResponse = UserGenerator.testUserResponse();
+        when(userService.getUser(userId)).thenReturn(userResponse);
 
         mockMvc.perform(get("/users/{id}", userId))
                 .andExpect(status().isOk())
-                .andExpect(content().json(new ObjectMapper().writeValueAsString(userDto)));
+                .andExpect(content().json(objectMapper.writeValueAsString(userResponse)));
     }
 
     @Test
     void getUser_ShouldReturnNotFound_WhenUserNotFound() throws Exception {
-        Long userId = 1L;
+        var userId = 1L;
         when(userService.getUser(userId)).thenThrow(new ApplicationException(ExceptionEnum.NOT_FOUND));
 
         mockMvc.perform(get("/users/{id}", userId))
@@ -101,26 +108,27 @@ class UserControllerTest {
 
     @Test
     void updateUser_ShouldReturnUpdatedUser() throws Exception {
-        Long userId = 1L;
-        UserDto userDto = UserGenerator.testUserDto();
-        when(userService.updateUser(eq(userId), any(UserDto.class))).thenReturn(userDto);
+        var userId = 1L;
+        var userRequest = UserGenerator.testUserRequest();
+        var userResponse = UserGenerator.testUserResponse();
+        when(userService.updateUser(eq(userId), any(UserRequest.class))).thenReturn(userResponse);
 
         mockMvc.perform(put("/users/{id}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(userDto)))
+                        .content(objectMapper.writeValueAsString(userRequest)))
                 .andExpect(status().isOk())
-                .andExpect(content().json(new ObjectMapper().writeValueAsString(userDto)));
+                .andExpect(content().json(objectMapper.writeValueAsString(userResponse)));
     }
 
     @Test
     void updateUser_ShouldReturnNotFound_WhenUserNotFound() throws Exception {
         Long userId = 1L;
-        UserDto userDto = UserGenerator.testUserDto();
-        when(userService.updateUser(eq(userId), any(UserDto.class))).thenThrow(new ApplicationException(ExceptionEnum.NOT_FOUND));
+        var userResponse = UserGenerator.testUserResponse();
+        when(userService.updateUser(eq(userId), any(UserRequest.class))).thenThrow(new ApplicationException(ExceptionEnum.NOT_FOUND));
 
         mockMvc.perform(put("/users/{id}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(userDto)))
+                        .content(objectMapper.writeValueAsString(userResponse)))
                 .andExpect(status().isNotFound());
     }
 

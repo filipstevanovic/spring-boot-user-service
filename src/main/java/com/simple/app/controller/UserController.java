@@ -1,6 +1,7 @@
 package com.simple.app.controller;
 
-import com.simple.app.dto.UserDto;
+import com.simple.app.dto.UserRequest;
+import com.simple.app.dto.UserResponse;
 import com.simple.app.exception.ApplicationException;
 import com.simple.app.exception.ExceptionHandler;
 import com.simple.app.service.UserService;
@@ -27,36 +28,36 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<Long> createUser(@RequestBody UserDto userDto) {
+    public ResponseEntity<UserResponse> createUser(@RequestBody UserRequest userRequest) {
         try {
-            Long id = userService.createUser(userDto);
-            return new ResponseEntity<>(id, HttpStatus.CREATED);
+            UserResponse response = userService.createUser(userRequest);
+            return new ResponseEntity<>(response, HttpStatus.CREATED);
         } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
     }
 
     @GetMapping
-    public ResponseEntity<List<UserDto>> getAllUsers() {
-        List<UserDto> userDtoList = userService.getAllUsers();
-        return new ResponseEntity<>(userDtoList, HttpStatus.OK);
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        List<UserResponse> userResponseList = userService.getAllUsers();
+        return new ResponseEntity<>(userResponseList, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserDto> getUser(@PathVariable Long id) {
+    public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
         try {
-            UserDto userDto = userService.getUser(id);
-            return new ResponseEntity<>(userDto, HttpStatus.OK);
+            UserResponse userResponse = userService.getUser(id);
+            return new ResponseEntity<>(userResponse, HttpStatus.OK);
         } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUser(@PathVariable Long id, @RequestBody UserDto userDto) {
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @RequestBody UserRequest userRequest) {
         try {
-            UserDto user = userService.updateUser(id, userDto);
-            return new ResponseEntity<>(user, HttpStatus.OK);
+            UserResponse userResponse = userService.updateUser(id, userRequest);
+            return new ResponseEntity<>(userResponse, HttpStatus.OK);
         } catch (ApplicationException e) {
             return ExceptionHandler.getException(e);
         }
