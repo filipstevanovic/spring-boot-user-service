@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: long
+                  type: bigint
                   autoIncrement: true
                   constraints:
                     primaryKey: true
@@ -63,4 +63,3 @@ databaseChangeLog:
             maxValue: 1000000
             incrementBy: 1
             schemaName: public
-            ordered: true

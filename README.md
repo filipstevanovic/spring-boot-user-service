@@ -82,17 +82,25 @@ The password is never returned.
 ./mvnw verify
 ```
 
-55 tests: service logic with Mockito, controllers with MockMvc (validation and error mapping), the
+59 tests: service logic with Mockito, controllers with MockMvc (validation and error mapping), the
 `@IsAdmin` aspect in a real Spring context, an end-to-end security test (401/403/201 with real
 credentials), and a context-load test that runs the Liquibase changelog. `verify` also runs a
-JaCoCo check and **fails the build below 80% line coverage** (currently 98%; the HTML report is in
+JaCoCo check and **fails the build below 80% line coverage** (the HTML report is in
 `target/site/jacoco/`). CI runs the same command on every push.
+
+**Testcontainers.** `UserApiPostgresTest` starts a real PostgreSQL 17 container and runs the same
+API flows against it (Liquibase migrations and seed data, login, admin-only writes, the unique
+username constraint). The app itself runs on H2 for zero-setup demos, so this test is what proves
+the schema is not H2-only. Writing it caught exactly that: the changelog used `ordered` on a
+sequence, the type `long` and `NEXT VALUE FOR`, which H2 accepts and PostgreSQL rejects. It needs a
+running Docker daemon locally; GitHub's `ubuntu-latest` runners have one.
 
 ## Known limitations
 
 This is a demo, and it says so rather than pretending:
 
-- **H2 in memory**, so data disappears on restart.
+- **H2 in memory** for the running app, so data disappears on restart. The changelog is verified
+  against PostgreSQL in the tests, but there is no Postgres profile or compose file for running it.
 - **Basic auth with shared demo credentials** is fine for a showcase, not for production. There is
   no registration, token issuing, password change endpoint or rate limiting.
 - **Users cannot edit themselves**: write operations are admin-only.
