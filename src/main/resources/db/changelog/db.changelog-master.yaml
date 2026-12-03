@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/initial-table/changelog.yaml
   - include:
       file: db/changelog/dummy-data/changelog.yaml
+  - include:
+      file: db/changelog/unique-username/changelog.yaml

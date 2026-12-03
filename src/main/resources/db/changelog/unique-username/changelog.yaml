@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 04_unique_username
+      author: filip
+      changes:
+        - addUniqueConstraint:
+            tableName: d_user
+            columnNames: username
+            constraintName: uq_d_user_username
