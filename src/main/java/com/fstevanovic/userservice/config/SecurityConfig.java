@@ -17,7 +17,7 @@ import java.util.Locale;
 
 /**
  * Stateless HTTP Basic authentication against the users table. Every request must authenticate
- * (401 otherwise); what an authenticated user may do is decided on the service methods with
+ * (401 otherwise), except the OpenAPI document and Swagger UI; what an authenticated user may do is decided on the service methods with
  * {@code @IsAdmin}. CSRF protection is off because there is no session or cookie to forge:
  * credentials travel in the Authorization header of every request.
  */
@@ -27,7 +27,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable);
