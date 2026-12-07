@@ -112,3 +112,7 @@ This is a demo, and it says so rather than pretending:
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+---
+
+Built by [Filip Stevanović](https://fstevanovic.com).
